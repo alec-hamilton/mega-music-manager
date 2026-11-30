@@ -4,6 +4,13 @@ A personal tool that watches YouTube playlists for wanted music, works out exact
 
 Collecting music in YouTube playlists is easy. Getting it into a library that plays on DJ equipment is slow and manual: working out what each video really is (often a single track from an EP that's barely catalogued), finding a decent copy, converting it, tagging it and filing it. This tool does all of that except the decision about what to download.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/review-dark.png">
+  <img src="docs/images/review-light.png" alt="The Review page with two Proposals. Each shows the video, the Release it was matched to on Discogs, and Soulseek Candidates ranked by format. The first is expanded to show a FLAC folder's files checked against the Release's tracklist.">
+</picture>
+
+<sub>The Review page, shown with made-up music.</sub>
+
 ## How it works
 
 ```mermaid
