@@ -1,0 +1,7 @@
+{% macro action_form(source_item, action, label, button_class="") -%}
+<form method="post" action="/source-items/{{ source_item.seq }}/{{ action }}" data-action="{{ action }}"
+      {%- if action == "approve" %} id="approve-{{ source_item.seq }}"{% endif %}
+      hx-post="/source-items/{{ source_item.seq }}/{{ action }}" hx-target="#source-item-{{ source_item.seq }}" hx-swap="outerHTML">
+  <button type="submit"{% if button_class %} class="{{ button_class }}"{% endif %}>{{ label }}</button>
+</form>
+{%- endmacro %}

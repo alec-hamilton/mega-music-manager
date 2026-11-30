@@ -1,0 +1,33 @@
+{% from "_macros.html" import action_form %}
+<li id="source-item-{{ source_item.seq }}" data-source-item="{{ source_item.seq }}">
+  <div>
+    {% if source_item.identification %}
+      <div class="identification">{{ source_item.identification }}</div>
+    {% else %}
+      <div class="source-title">{{ source_item.title }}</div>
+    {% endif %}
+    <div class="meta">
+      <a href="{{ source_item.url }}" target="_blank" rel="noopener">{{ source_item.title if source_item.identification else "YouTube" }}</a>
+      {% if source_item.playlists %} · in {{ source_item.playlists|join(", ") }}{% endif %}
+      {% include "_taken_down.html" %}
+      {% if source_item.status == Status.NOT_FOUND %} · searched {{ source_item.search_count }}×, last {{ source_item.last_searched_at[:10] }}{% endif %}
+      {% if source_item.search_requested %} · being searched for again{% endif %}
+    </div>
+    {% include "_in_library.html" %}
+    {% if source_item.status in (Status.NOT_FOUND, Status.POSSIBLY_OWNED) %}{% include "_release.html" %}{% endif %}
+    {% include "_correct.html" %}
+    {% if source_item.status in AFTER_APPROVAL %}
+      {% include "_download_status.html" %}
+    {% elif source_item.warning %}
+      <p class="warning">{{ source_item.warning }}</p>
+    {% endif %}
+  </div>
+  {% if source_item.status == Status.NOT_FOUND %}
+    {{ action_form(source_item, "reject", "Reject", "danger") }}
+  {% elif source_item.status == Status.REJECTED %}
+    {{ action_form(source_item, "undo-reject", "Undo") }}
+  {% elif source_item.status == Status.IMPORTED %}
+    <div class="send-back"><span class="meta">Wrong Tracks? Delete them from Music, then</span>
+      {{ action_form(source_item, "send-back", "Propose it again") }}</div>
+  {% endif %}
+</li>

@@ -1,0 +1,3 @@
+{#- Each card is marked fresh, so it replaces any older card or row of the same Source Item (see base.html). -#}
+{% for source_item in source_items %}{% set fresh = true %}{% include "_proposal.html" %}{% endfor %}
+{% include "_poller.html" %}

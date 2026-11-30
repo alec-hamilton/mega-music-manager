@@ -1,0 +1,23 @@
+{#- A folder Candidate's audio files beside the Release Tracks they were matched to, in tracklist order,
+    then any it couldn't place. A length that doesn't fit its Track's is marked. -#}
+{%- set release = source_item.release %}
+{%- set audio = c.audio_files %}
+<table class="files">
+  <thead><tr><th>File</th><th>Length</th><th></th><th>Track</th><th>Length</th></tr></thead>
+  <tbody>
+    {%- for track in release.tracks %}
+    {%- set matched = audio|selectattr("track_index", "equalto", loop.index0)|list %}
+    {%- set track_cells %}<td class="position">{{ track.position }}</td>
+      <td>{% if track.artist %}{{ track.artist }} – {% endif %}{{ track.title }}</td><td>{{ track.duration|duration }}</td>{% endset %}
+    {%- for f in matched %}
+    <tr{% if f.fits is false %} class="off"{% endif %}><td class="file" title="{{ f.filename }}">{{ f.name }}</td><td>{{ f.length|duration }}</td>{{ track_cells }}</tr>
+    {%- else %}
+    <tr class="missing"><td class="meta">no file</td><td></td>{{ track_cells }}</tr>
+    {%- endfor %}
+    {%- endfor %}
+    {%- for f in audio if f.track_index is none %}
+    <tr class="unplaced"><td class="file" title="{{ f.filename }}">{{ f.name }}</td><td>{{ f.length|duration }}</td><td></td><td class="meta">not on the tracklist</td><td></td></tr>
+    {%- endfor %}
+  </tbody>
+</table>
+{%- if c.other_file_count %}<p class="meta">+ {{ c.other_file_count }} other file{{ "s" if c.other_file_count > 1 }}</p>{% endif %}

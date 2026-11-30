@@ -1,0 +1,16 @@
+{#- What's happening to an approved Source Item. Polls for updates until the download is over. -#}
+{%- set candidate = source_item.download_candidate or source_item.chosen_candidate -%}
+<div class="download-status" id="download-status-{{ source_item.seq }}"
+  {%- if source_item.status in DOWNLOAD_IN_PROGRESS %} hx-get="/source-items/{{ source_item.seq }}/download-status" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {%- if source_item.status == Status.APPROVED -%}
+    Waiting to download{% if candidate %} from {{ candidate.username }}{% endif %}
+  {%- elif source_item.status == Status.DOWNLOADING -%}
+    Downloading{% if candidate %} {{ candidate.name }} from {{ candidate.username }}{% endif %}
+    <progress max="100" value="{{ source_item.download_percent }}"></progress> {{ source_item.download_percent }}%
+  {%- elif source_item.status == Status.IMPORTED -%}
+    Imported into Music{% if source_item.playlists and source_item.in_mirrored_playlist %}, and added to the Mirrored Playlist{{ "s" if source_item.playlists|length > 1 }} {{ source_item.playlists|join(", ") }}{% endif %}
+  {%- else -%}
+    {{ STATUS_LABELS[source_item.status] }}
+  {%- endif %}
+  {%- if source_item.warning %}<p class="warning">{{ source_item.warning }}</p>{% endif -%}
+</div>

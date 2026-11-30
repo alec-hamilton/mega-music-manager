@@ -1,0 +1,2 @@
+{#- A Takedown is a flag, not a status: it shows wherever the Source Item is (Lost says so already). -#}
+{% if source_item.taken_down_at and source_item.status != Status.LOST %} · <span class="warning">Taken down from YouTube on {{ source_item.taken_down_at[:10] }}</span>{% endif %}

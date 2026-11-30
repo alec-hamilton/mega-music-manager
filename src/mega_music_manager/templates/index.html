@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Review</h1>
+<p class="lede">Approve, reject or snooze each Proposal. New Proposals appear here while a Sync runs, and approved ones download in the background.</p>
+<nav class="counts">
+  {% for section, source_items in sections if source_items or not section.hidden_when_empty %}<a href="#{{ section.html_id }}"{% if section.html_id == "stopped" %} class="warning"{% endif %}>{{ section.heading }} · <span class="count">{{ source_items|length }}</span></a>{% endfor %}
+</nav>
+{% for section, source_items in sections if source_items or not section.hidden_when_empty %}
+<section id="{{ section.html_id }}">
+  <h2>{{ section.heading }} <span class="count">{{ source_items|length }}</span></h2>
+  {% if section.html_id == "proposals" %}
+    <div class="proposal-list">
+      {% if not source_items %}<p class="empty">Nothing to review right now. Run <code>mmm sync</code> to look for new Source Items.</p>{% endif %}
+      {% for source_item in source_items %}{% include "_proposal.html" %}{% endfor %}
+      {% include "_poller.html" %}
+    </div>
+  {% elif not source_items %}
+    <p class="empty">None.</p>
+  {% elif section.html_id == "rejected" %}
+    <details>
+      <summary>Show {{ source_items|length }} Rejected</summary>
+      <ul class="rows">{% for source_item in source_items %}{% include "_row.html" %}{% endfor %}</ul>
+    </details>
+  {% else %}
+    <ul class="rows">{% for source_item in source_items %}{% include "_row.html" %}{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

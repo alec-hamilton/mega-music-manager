@@ -1,0 +1,16 @@
+{% from "_macros.html" import action_form %}
+{% if source_item.status == Status.PROPOSED %}
+  {% include "_proposal.html" %}
+{% else %}
+<div class="decided" id="source-item-{{ source_item.seq }}" data-source-item="{{ source_item.seq }}"
+  {%- if source_item.search_requested %} hx-get="/source-items/{{ source_item.seq }}/card" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+  <div><span class="identification">{{ source_item.identification or source_item.title }}</span>
+    {#- An approved Source Item's status changes as it downloads, so it shows the live status instead. #}
+    {% if source_item.status in DOWNLOAD_IN_PROGRESS %}{% include "_download_status.html" %}
+    {% elif source_item.search_requested %}<span class="meta">· Searching Soulseek for {{ "the whole Release" if source_item.scope == Scope.RELEASE else "the Track" }}…</span>
+    {% else %}<span class="meta">· {{ STATUS_LABELS[source_item.status] }}</span>{% endif %}</div>
+  {% include "_in_library.html" %}
+  {% if source_item.status == Status.NOT_FOUND %}{% include "_release.html" %}{% include "_correct.html" %}{% endif %}
+  {% if source_item.status == Status.REJECTED %}{{ action_form(source_item, "undo-reject", "Undo") }}{% endif %}
+</div>
+{% endif %}

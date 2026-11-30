@@ -1,0 +1,44 @@
+# Copy to config.toml (git-ignored) and fill in.
+
+[youtube]
+# The YouTube Playlists to watch. Each one is a Source.
+# New videos are assumed to be added at the end of a playlist (YouTube's default).
+playlists = [
+    # "https://www.youtube.com/playlist?list=PL...",                    # public or unlisted
+    # { url = "https://www.youtube.com/playlist?list=PL...", private = true },
+]
+# The browser whose cookies read private playlists: "safari", "chrome", "firefox", "brave", "edge" ...
+# Only playlists marked private use them (an account used with yt-dlp risks a ban).
+cookies_from_browser = ""
+
+[soulseek]
+# Path to the Sockseek binary (https://github.com/fiso64/sockseek).
+sockseek_path = "sockseek"
+# Stay under Soulseek's search limit (a breach earns a 30-minute ban).
+searches_per_window = 30
+window_seconds = 220
+
+[format]
+# Lowest MP3 bitrate (kbps) offered as a Candidate. Lower ones are offered, flagged, only when
+# nothing else exists. Lossless Candidates, in any format ffmpeg can decode, are preferred and
+# encoded to MP3 320 kbps CBR (ADR 0001).
+min_mp3_bitrate = 256
+
+[expansion]
+# A Track from a Release of this many Tracks or fewer (compilations included) is proposed as the
+# whole Release. Above it, only the Track is. Any Proposal can be switched either way in Review.
+max_release_tracks = 30
+
+[music]
+# Music's media folder (Music > Settings > Files > Music Media folder location). An import only
+# counts once Music reports its own copy of the file in here; until then the download is kept.
+# media_folder = "~/Music/Music/Media.localized"
+
+[review]
+host = "127.0.0.1"
+port = 8765
+
+[snapshot]
+# When the daily Snapshot runs, once `uv run mmm schedule` has installed it as a launchd job. If the
+# Mac is asleep then, it runs on waking. Run `mmm schedule` again after changing this.
+time = "12:00"

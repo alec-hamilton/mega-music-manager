@@ -1,0 +1,12 @@
+{#- The user corrects the Identification by pasting a Discogs link. -#}
+{% if source_item.status in CAN_SEARCH_AGAIN %}
+<details class="correct"{% if source_item.unsure or correction_error or source_item.status == Status.LOST %} open{% endif %}>
+  <summary>{{ "Wrong Release?" if source_item.release else "Know the Release?" }} Paste its Discogs link</summary>
+  <form method="post" action="/source-items/{{ source_item.seq }}/correct" data-action="correct"
+        hx-post="/source-items/{{ source_item.seq }}/correct" hx-target="#source-item-{{ source_item.seq }}" hx-swap="outerHTML">
+    <input type="text" name="discogs_link" placeholder="https://www.discogs.com/release/…" required>
+    <button type="submit">Use this Release</button>
+  </form>
+  {% if correction_error %}<p class="warning">{{ correction_error }}</p>{% endif %}
+</details>
+{% endif %}

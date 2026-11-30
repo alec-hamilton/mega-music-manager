@@ -1,0 +1,60 @@
+{% from "_macros.html" import action_form %}
+<article class="proposal" id="source-item-{{ source_item.seq }}" data-source-item="{{ source_item.seq }}"{% if fresh %} data-fresh{% endif %}>
+  <div class="media">
+    <button type="button" class="play" aria-label="Play {{ source_item.title }}"
+            style="background-image: url('https://i.ytimg.com/vi/{{ source_item.external_id }}/mqdefault.jpg')"
+            hx-get="/embed/{{ source_item.external_id }}" hx-swap="outerHTML">▶</button>
+  </div>
+  <div class="body">
+    <h3 class="identification">{{ source_item.identification }}</h3>
+    <p class="source">
+      From <a href="{{ source_item.url }}" target="_blank" rel="noopener">{{ source_item.title }}</a>
+      {% if source_item.channel %} · {{ source_item.channel }}{% endif %}
+      {% if source_item.playlists %} · in {{ source_item.playlists|join(", ") }}{% endif %}
+      {% include "_taken_down.html" %}
+    </p>
+    {% include "_release.html" %}
+    {% if source_item.warning %}<p class="warning">{{ source_item.warning }}</p>{% endif %}
+    <div class="table-wrap">
+      <table class="candidates">
+        {%- set expected = source_item.expected_length %}
+        <thead><tr><th></th><th>Uploader</th><th>File or folder</th><th>Files</th><th>Format</th><th>Bitrate</th>
+          <th>Length{% if expected %}<div class="meta">{{ expected.of }} {{ expected.seconds|duration }}</div>{% endif %}</th>
+          <th>Size</th><th>Speed</th><th>Slot</th></tr></thead>
+        <tbody>
+          {% for c in source_item.candidates %}
+          {%- set listed = c.folder and c.files and source_item.release %}
+          <tr class="candidate">
+            <td><input type="radio" name="candidate_id" value="{{ c.id }}" id="candidate-{{ c.id }}"
+                       form="approve-{{ source_item.seq }}" {% if c.id == source_item.chosen_candidate_id %}checked{% endif %}
+                       hx-post="/source-items/{{ source_item.seq }}/candidate" hx-trigger="change" hx-swap="none"></td>
+            <td><label for="candidate-{{ c.id }}">{{ c.username }}</label></td>
+            <td class="file" title="{{ c.folder or c.filename }}">{{ c.name }}
+              {%- if not c.folder %}<div class="meta">in {{ c.folder_name }}</div>{% endif %}</td>
+            <td>{% if listed %}<button type="button" class="files-toggle" aria-expanded="false" title="Show its files against the tracklist"
+                  onclick="const row = this.closest('tr').nextElementSibling; row.hidden = !row.hidden; this.setAttribute('aria-expanded', !row.hidden)">{{ c.file_count }} ▾</button>
+                {%- else %}{{ c.file_count }}{% endif %}</td>
+            <td>{{ c.extension|upper or "?" }}</td>
+            <td>{{ "lossless" if c.is_lossless else (c.bitrate ~ " kbps" if c.bitrate else "?") }}
+              {%- if c.flag %} <span class="flag">{{ c.flag }}</span>{% endif %}</td>
+            {#- A folder's total is only a guide: bonus or missing Tracks change it. Its files' lengths decide. #}
+            <td{% if c.lengths_off and not c.folder %} class="off"{% endif %}>{{ c.length|duration }}</td>
+            <td>{{ "%.1f"|format(c.size_mb) }} MB</td>
+            <td>{{ "%.1f"|format(c.upload_speed) }} MB/s</td>
+            <td>{{ "free" if c.has_free_slot else "queued" }}</td>
+          </tr>
+          {%- if listed %}
+          <tr class="candidate-files" hidden><td></td><td colspan="9">{% include "_candidate_files.html" %}</td></tr>
+          {%- endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="actions">
+      {{ action_form(source_item, "approve", "Approve", "primary") }}
+      {{ action_form(source_item, "snooze", "Snooze") }}
+      {{ action_form(source_item, "reject", "Reject", "danger") }}
+    </div>
+    {% include "_correct.html" %}
+  </div>
+</article>

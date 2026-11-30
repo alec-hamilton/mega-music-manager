@@ -1,0 +1,53 @@
+{#- What the tool thinks the Source Item is: its Release, the Proposal's scope, and how sure it is. -#}
+{% from "_macros.html" import action_form %}
+{%- set release = source_item.release -%}
+{% if source_item.unsure %}<p class="unsure">Unsure: {{ source_item.unsure }}.</p>{% endif %}
+{% if release %}
+<div class="release">
+  {% if release.cover_url %}<img class="cover" src="{{ release.cover_url }}" alt="Cover" loading="lazy" referrerpolicy="no-referrer">{% endif %}
+  <div>
+    <div>{{ "The video is" if source_item.full_release else "On" }} <strong>{{ release.title }}</strong>{% if release.artist != source_item.identified_artist %} by {{ release.artist }}{% endif %}</div>
+    <div class="meta">
+      {%- set label = [release.label, release.catalogue_number]|select|join(" ") -%}
+      {{ [label, release.year]|select|join(" · ") }}
+      {%- if not release.from_folder %}{% if label or release.year %} · {% endif %}<a href="{{ release.url }}" target="_blank" rel="noopener">Discogs</a>{% endif %}
+    </div>
+    {%- if release.from_folder %}
+    <div class="meta">Not on Discogs: tracklist from the uploader's folder <span class="folder" title="{{ release.folder }}">{{ release.folder_name }}</span></div>
+    {%- endif %}
+    <div class="scope">
+      <span>{% if source_item.scope == Scope.RELEASE %}<strong>Whole Release</strong> · {{ release.tracks|length }} Tracks
+      {%- else %}<strong>Just the Track</strong> · its Release has {{ release.tracks|length }} Tracks{% endif %}</span>
+      {%- if source_item.can_switch_scope and source_item.status in CAN_SWITCH_SCOPE %}
+        {{ action_form(source_item, "switch", "Just the Track instead" if source_item.scope == Scope.RELEASE else "Whole Release instead") }}
+      {%- endif %}
+    </div>
+    {#- When the Track isn't known on the Release, the user picks it. On a tracklist read from an uploader's
+        file names, which may be matched wrongly, he can pick it any time. #}
+    {%- set picking = source_item.track_index is none and not source_item.full_release and source_item.status in CAN_SEARCH_AGAIN %}
+    {%- set can_pick = picking or (release.from_folder and not source_item.full_release and source_item.status in CAN_SEARCH_AGAIN) %}
+    <details class="tracklist"{% if picking %} open{% endif %}>
+      <summary>Tracklist{% if picking %}: which is it?{% endif %}</summary>
+      <ol>
+        {%- for track in release.tracks %}
+        <li{% if loop.index0 == source_item.track_index %} class="this-track"{% endif %}><span class="position">{{ track.position }}</span>
+          {% if track.artist %}{{ track.artist }} – {% endif %}{{ track.title }}
+          {%- if track.duration %} <span class="meta">{{ track.duration // 60 }}:{{ "%02d"|format(track.duration % 60) }}</span>{% endif %}
+          {%- if can_pick %}
+          <form method="post" action="/source-items/{{ source_item.seq }}/track" data-action="track-{{ loop.index0 }}" class="pick"
+                hx-post="/source-items/{{ source_item.seq }}/track" hx-target="#source-item-{{ source_item.seq }}" hx-swap="outerHTML">
+            <input type="hidden" name="track_index" value="{{ loop.index0 }}"><button type="submit">This one</button>
+          </form>
+          {%- endif %}</li>
+        {%- endfor %}
+      </ol>
+      {%- if can_pick %}
+      <form method="post" action="/source-items/{{ source_item.seq }}/whole-release" data-action="whole-release" class="pick"
+            hx-post="/source-items/{{ source_item.seq }}/whole-release" hx-target="#source-item-{{ source_item.seq }}" hx-swap="outerHTML">
+        <button type="submit">The video is the whole Release</button>
+      </form>
+      {%- endif %}
+    </details>
+  </div>
+</div>
+{% endif %}

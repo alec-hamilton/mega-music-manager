@@ -1,0 +1,19 @@
+{#- The Library Tracks an Owned or Possibly Owned Source Item matched, and for a Possibly Owned one,
+    the user's say on whether it's the same thing. -#}
+{% from "_macros.html" import action_form %}
+{% if source_item.in_library and source_item.status in (Status.OWNED, Status.POSSIBLY_OWNED) %}
+<ul class="in-library">
+  {%- for match in source_item.in_library %}
+  {%- set track = match.track %}
+  <li{% if not match.sure %} class="close"{% endif %}>{{ "In your Library" if match.sure else "Close, in your Library" }}:
+    {{ track.artist }} – {{ track.name }}{% if track.album %} · {{ track.album }}{% endif %}
+    {%- if track.duration %}{% set seconds = track.duration|round|int %} · {{ seconds // 60 }}:{{ "%02d"|format(seconds % 60) }}{% endif %}</li>
+  {%- endfor %}
+</ul>
+{% if source_item.status == Status.POSSIBLY_OWNED %}
+<div class="actions">
+  {{ action_form(source_item, "same", "Same thing", "primary") }}
+  {{ action_form(source_item, "different", "Different") }}
+</div>
+{% endif %}
+{% endif %}
